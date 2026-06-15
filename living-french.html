@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Living French</title>
+<style>
+:root{
+  --navy:#1a2e4a;--navy2:#253d5e;--gold:#c9962a;--gold2:#e8b84b;
+  --cream:#faf7f2;--cream2:#f0ebe0;--cream3:#e6dfd0;
+  --text:#1c1c1e;--muted:#5a5a6a;--light:#9090a8;
+  --border:rgba(0,0,0,0.10);--border2:rgba(0,0,0,0.18);
+  --sh:0 2px 12px rgba(26,46,74,0.08);--sh2:0 6px 28px rgba(26,46,74,0.14);
+  --r:12px;--r2:8px;--r3:6px;
+  --ok:#2a7a50;--err:#b83030;--edit:#7c3aed;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--cream);color:var(--text);min-height:100vh}
+nav{background:var(--navy);position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,.35)}
+.nav-inner{max-width:1260px;margin:0 auto;display:flex;align-items:center;padding:0 1.25rem;height:58px;gap:.75rem}
+.logo{font-size:1.35rem;font-weight:700;color:var(--gold2);cursor:pointer;flex-shrink:0;letter-spacing:.02em}
+.logo span{color:#fff;font-weight:300}
+.nav-mid{display:flex;gap:.2rem;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav-mid::-webkit-scrollbar{display:none}
+.nb{background:none;border:none;color:rgba(255,255,255,.72);padding:.35rem .7rem;border-radius:5px;cursor:pointer;font-size:.78rem;font-family:Arial,sans-serif;white-space:nowrap;transition:all .18s}
+.nb:hover,.nb.on{background:rgba(255,255,255,.13);color:#fff}
+.nb.obtn{color:var(--gold2);border:1px solid rgba(201,150,42,.4)}
+.nb.obtn:hover{background:rgba(201,150,42,.15)}
+.owner-bar{background:linear-gradient(90deg,#4c1d95,#7c3aed);color:#fff;text-align:center;padding:.4rem;font-family:Arial,sans-serif;font-size:.8rem;display:none}
+.owner-bar.on{display:block}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#2a4a6e 55%,#1a3a5c 100%);color:#fff;padding:4rem 1.5rem 3rem;text-align:center}
+.hero h1{font-size:clamp(1.9rem,5vw,3.4rem);font-weight:700;margin-bottom:.85rem}
+.hero h1 em{color:var(--gold2);font-style:normal}
+.hero p{font-size:1.1rem;opacity:.83;max-width:580px;margin:0 auto 1.75rem;font-family:Arial,sans-serif;font-weight:300;line-height:1.75}
+.hero-btns{display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap}
+.btn{border:none;padding:.65rem 1.6rem;border-radius:var(--r2);font-size:.95rem;cursor:pointer;font-family:Arial,sans-serif;font-weight:600;transition:all .2s}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)}.btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.btn-edit{background:var(--edit);color:#fff}.btn-edit:hover{background:#6d28d9}
+.btn-sm{padding:.38rem 1rem;font-size:.8rem}
+.btn-danger{background:var(--err);color:#fff}.btn-danger:hover{background:#932424}
+.btn-ok{background:var(--ok);color:#fff}.btn-ok:hover{background:#1f5e3a}
+.btn-gray{background:#6b7280;color:#fff}.btn-gray:hover{background:#4b5563}
+.daily-strip{background:var(--navy2);padding:1.1rem 1.5rem}
+.daily-inner{max-width:1260px;margin:0 auto;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.daily-label{font-family:Arial,sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold2);flex-shrink:0;font-weight:700}
+.daily-word{font-size:1.5rem;font-weight:700;color:#fff;flex-shrink:0}
+.daily-pron{font-family:Arial,sans-serif;font-size:.85rem;color:rgba(255,255,255,.6);font-style:italic}
+.daily-def{font-family:Arial,sans-serif;font-size:.9rem;color:rgba(255,255,255,.85);flex:1}
+.daily-ex{font-family:Arial,sans-serif;font-size:.82rem;color:rgba(255,255,255,.6);font-style:italic}
+.play-mini{background:var(--gold);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:.85rem;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+.play-mini:hover{background:var(--gold2)}
+.stats{background:#fff;border-bottom:1px solid var(--border)}
+.stats-inner{max-width:1260px;margin:0 auto;padding:.85rem 1.5rem;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.stat{text-align:center}
+.stat-n{font-size:1.45rem;font-weight:700;color:var(--navy)}
+.stat-l{font-size:.7rem;color:var(--muted);font-family:Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
+.page{max-width:1260px;margin:0 auto;padding:1.75rem 1.25rem;display:grid;grid-template-columns:250px 1fr;gap:1.75rem}
+.sidebar{position:sticky;top:74px;height:calc(100vh - 94px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--cream3) transparent}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:2px}
+.ug{margin-bottom:.85rem}
+.uh{background:var(--navy);color:#fff;padding:.55rem .85rem;border-radius:var(--r2) var(--r2) 0 0;font-size:.72rem;font-family:Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+.uh .arrow{transition:transform .2s;font-size:.6rem;flex-shrink:0}
+.uh.open .arrow{transform:rotate(180deg)}
+.uh-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ul{background:#fff;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r2) var(--r2);overflow:hidden;display:none}
+.ul.open{display:block}
+.sl{display:flex;align-items:center;padding:.42rem .85rem;font-size:.77rem;font-family:Arial,sans-serif;cursor:pointer;border-bottom:1px solid var(--cream2);color:var(--muted);transition:background .15s;gap:.4rem}
+.sl:last-child{border-bottom:none}
+.sl:hover{background:var(--cream);color:var(--navy)}
+.sl.on{background:var(--cream2);color:var(--navy);font-weight:700}
+.content{min-width:0}
+.bread{font-family:Arial,sans-serif;font-size:.75rem;color:var(--light);margin-bottom:.85rem}
+.bread a{cursor:pointer;color:var(--gold)}.bread a:hover{text-decoration:underline}
+.ct{font-size:1.5rem;color:var(--navy);margin-bottom:.2rem}
+.cs{font-family:Arial,sans-serif;font-size:.85rem;color:var(--muted);margin-bottom:1.25rem}
+.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:1.25rem;overflow-x:auto}
+.tab{padding:.55rem 1.1rem;font-size:.82rem;font-family:Arial,sans-serif;cursor:pointer;border:none;border-bottom:2.5px solid transparent;margin-bottom:-2px;color:var(--muted);background:none;white-space:nowrap;transition:all .18s}
+.tab:hover{color:var(--navy)}
+.tab.on{color:var(--navy);border-bottom-color:var(--gold);font-weight:700}
+.ptoggle{display:flex;background:var(--cream2);padding:3px;border-radius:var(--r2);width:fit-content;margin-bottom:1.1rem;gap:2px}
+.pbtn{padding:.3rem 1.1rem;border-radius:5px;border:none;background:none;font-size:.82rem;font-family:Arial,sans-serif;cursor:pointer;color:var(--muted);font-weight:500;transition:all .18s}
+.pbtn.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.card{background:#fff;border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--sh);overflow:hidden;margin-bottom:1.1rem}
+.card-h{padding:.85rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.card-h h3{font-size:1rem;color:#fff}
+.card-b{padding:1.25rem}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.85rem;margin-bottom:1rem}
+.vc{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:.85rem;text-align:center;cursor:pointer;transition:all .2s;box-shadow:var(--sh);position:relative}
+.vc:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.vc-img{width:100%;aspect-ratio:1;border-radius:var(--r2);background:var(--cream2);margin-bottom:.6rem;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2.2rem}
+.vc-img img{width:100%;height:100%;object-fit:cover;border-radius:var(--r2)}
+.vc-fr{font-size:.95rem;font-weight:700;color:var(--navy)}
+.vc-en{font-size:.75rem;color:var(--muted);font-family:Arial,sans-serif;margin-top:2px}
+.vc-gender{font-size:.65rem;padding:1px 6px;border-radius:8px;display:inline-block;margin-top:3px;font-family:Arial,sans-serif}
+.gm{background:#dbeafe;color:#1e40af}.gf{background:#fce7f3;color:#9d174d}
+.vc-play{position:absolute;bottom:5px;right:5px;background:var(--gold);color:#fff;border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:.7rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.vc:hover .vc-play{opacity:1}
+.vc-edit-btn{position:absolute;top:5px;right:5px;background:var(--edit);color:#fff;border:none;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:.65rem;display:none;align-items:center;justify-content:center}
+body.owner-on .vc-edit-btn{display:flex}
+.story-hero{width:100%;border-radius:var(--r);margin-bottom:1rem;aspect-ratio:16/7;background:var(--cream2);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:4rem}
+.story-hero img{width:100%;height:100%;object-fit:cover}
+.story-img-inline{float:right;width:40%;margin:0 0 1rem 1.25rem;border-radius:var(--r2);overflow:hidden}
+.story-img-inline img{width:100%;display:block}
+.story-img-inline figcaption{font-size:.7rem;color:var(--muted);font-family:Arial,sans-serif;padding:.3rem .5rem;background:var(--cream2);font-style:italic}
+.story-txt{font-size:1rem;line-height:1.95;color:var(--text)}
+.story-txt p{margin-bottom:1.1rem}
+.clearfix::after{content:'';display:table;clear:both}
+.audio-bar{display:flex;align-items:center;gap:.7rem;padding:.65rem 1rem;background:var(--cream2);border-radius:var(--r2);margin-bottom:1rem;flex-wrap:wrap}
+.play-btn{background:var(--navy);color:#fff;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:.8rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.play-btn:hover{background:var(--navy2)}
+.audio-lbl{font-family:Arial,sans-serif;font-size:.78rem;color:var(--muted);flex:1}
+.speed-sel{font-family:Arial,sans-serif;font-size:.75rem;padding:.25rem .4rem;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer}
+.qblock{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:1.1rem;margin-bottom:.85rem;box-shadow:var(--sh)}
+.qtag{font-size:.67rem;font-family:Arial,sans-serif;padding:2px 8px;border-radius:8px;display:inline-block;margin-bottom:.45rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.q-tf{background:#dbeafe;color:#1e3a8a}.q-mc{background:#f3e8ff;color:#5b21b6}
+.q-fill{background:#fef3c7;color:#92400e}.q-type{background:#dcfce7;color:#14532d}
+.qtxt{font-size:.92rem;margin-bottom:.65rem;line-height:1.6}
+.qopts{display:flex;flex-direction:column;gap:.4rem}
+.qopt{display:flex;align-items:center;gap:.65rem;padding:.45rem .7rem;border:1px solid var(--border);border-radius:var(--r2);cursor:pointer;font-size:.87rem;font-family:Arial,sans-serif;transition:all .18s}
+.qopt:hover{border-color:var(--navy);background:var(--cream)}
+.qopt.sel{border-color:var(--navy);background:#e8f0f8}
+.qopt.ok{border-color:var(--ok);background:#e8f8ee;color:var(--ok)}
+.qopt.bad{border-color:var(--err);background:#fef0ef;color:var(--err)}
+.tf-row{display:flex;gap:.65rem}
+.tf-btn{flex:1;padding:.45rem;border:1px solid var(--border);border-radius:var(--r2);cursor:pointer;font-family:Arial,sans-serif;font-weight:700;font-size:.87rem;background:#fff;transition:all .18s}
+.tf-btn:hover{border-color:var(--navy);background:var(--cream)}
+.tf-t.sel{border-color:var(--ok);background:#e8f8ee;color:var(--ok)}
+.tf-f.sel{border-color:var(--err);background:#fef0ef;color:var(--err)}
+.qinp{width:100%;padding:.45rem .7rem;border:1px solid var(--border);border-radius:var(--r2);font-size:.92rem;font-family:inherit;outline:none;transition:border-color .2s}
+.qinp:focus{border-color:var(--navy)}
+.qinp.ok{border-color:var(--ok);background:#e8f8ee}
+.qinp.bad{border-color:var(--err);background:#fef0ef}
+.qcheck{margin-top:.6rem;padding:.35rem .9rem;border:1.5px solid var(--navy);background:none;color:var(--navy);border-radius:var(--r2);cursor:pointer;font-family:Arial,sans-serif;font-size:.78rem;font-weight:700;transition:all .18s}
+.qcheck:hover{background:var(--navy);color:#fff}
+.qfb{margin-top:.4rem;font-size:.8rem;font-family:Arial,sans-serif;padding:.35rem .65rem;border-radius:var(--r2)}
+.fb-ok{background:#e8f8ee;color:var(--ok)}.fb-bad{background:#fef0ef;color:var(--err)}
+.score-pill{background:var(--navy);color:#fff;padding:.25rem .85rem;border-radius:20px;font-family:Arial,sans-serif;font-size:.82rem;font-weight:700}
+.gram-rule{background:var(--cream);border-left:3px solid var(--gold);padding:.65rem 1rem;border-radius:0 var(--r2) var(--r2) 0;margin-bottom:.85rem;font-size:.88rem;line-height:1.7}
+.gram-rule strong{color:var(--navy)}
+.conj-table{width:100%;border-collapse:collapse;font-size:.85rem;font-family:Arial,sans-serif;margin:1rem 0}
+.conj-table th{background:var(--navy);color:#fff;padding:.38rem .7rem;text-align:left;font-weight:600}
+.conj-table td{padding:.38rem .7rem;border-bottom:1px solid var(--cream2)}
+.conj-table tr:nth-child(even) td{background:var(--cream)}
+.conj-fr{color:var(--navy);font-weight:700}
+.ex-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--r2);padding:.65rem 1rem;margin:.4rem 0;font-size:.87rem}
+.ex-fr{font-weight:700;color:var(--navy);margin-bottom:.15rem}
+.ex-en{color:var(--muted);font-style:italic;font-family:Arial,sans-serif;font-size:.82rem}
+.ai-panel{background:var(--cream);border:1px dashed var(--border2);border-radius:var(--r);padding:1.1rem;margin-bottom:1.1rem}
+.ai-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem}
+.ai-btn{background:var(--navy);color:#fff;border:none;padding:.42rem .9rem;border-radius:var(--r2);font-size:.77rem;font-family:Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;transition:background .18s}
+.ai-btn:hover{background:var(--navy2)}
+.ai-btn:disabled{opacity:.55;cursor:not-allowed}
+.ai-resp{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1.1rem;font-size:.87rem;line-height:1.75;font-family:Arial,sans-serif}
+.ai-resp p{margin-bottom:.6rem}.ai-resp p:last-child{margin-bottom:0}
+.spinner{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.loading{display:flex;align-items:center;gap:.65rem;padding:.85rem 1rem;background:var(--cream);border-radius:var(--r2);font-family:Arial,sans-serif;font-size:.82rem;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.edit-section{background:#faf5ff;border:1.5px solid #c4b5fd;border-radius:var(--r);padding:1.1rem;margin-bottom:1.1rem;display:none}
+body.owner-on .edit-section{display:block}
+.edit-section h4{color:var(--edit);font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;margin-bottom:.75rem}
+.fl{display:flex;flex-direction:column;gap:.45rem;margin-bottom:.65rem}
+.fl label{font-family:Arial,sans-serif;font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.finp{width:100%;padding:.5rem .75rem;border:1px solid #c4b5fd;border-radius:var(--r2);font-size:.9rem;font-family:inherit;outline:none;background:#fff;transition:border-color .2s}
+.finp:focus{border-color:var(--edit)}
+textarea.finp{resize:vertical;min-height:80px;line-height:1.6}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65rem}
+.img-upload-zone{border:2px dashed #c4b5fd;border-radius:var(--r);padding:1rem;text-align:center;cursor:pointer;transition:all .2s;background:#fff;position:relative;overflow:hidden}
+.img-upload-zone:hover{border-color:var(--edit);background:#faf5ff}
+.img-upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-upload-zone .ui{font-size:1.5rem;color:#c4b5fd;margin-bottom:.3rem}
+.img-upload-zone p{font-family:Arial,sans-serif;font-size:.75rem;color:var(--muted)}
+.img-preview{width:100%;max-height:160px;object-fit:cover;border-radius:var(--r2);margin-top:.5rem;display:none}
+.save-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding-top:.65rem;border-top:1px solid #c4b5fd;margin-top:.65rem}
+.saved-msg{font-family:Arial,sans-serif;font-size:.78rem;color:var(--ok);display:none}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:1.1rem;margin-bottom:2rem}
+.ucard{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:all .2s;box-shadow:var(--sh)}
+.ucard:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.ucard-h{padding:.9rem 1.1rem;color:#fff}
+.ucard-num{font-size:.68rem;font-family:Arial,sans-serif;opacity:.7;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem}
+.ucard-h h3{font-size:.98rem}
+.ucard-theme{font-size:.77rem;opacity:.75;font-family:Arial,sans-serif;margin-top:.15rem}
+.ucard-b{padding:.9rem 1.1rem}
+.sec-list{list-style:none}
+.sec-list li{display:flex;align-items:center;gap:.4rem;font-size:.78rem;font-family:Arial,sans-serif;color:var(--muted);padding:.25rem 0;border-bottom:1px solid var(--cream2)}
+.sec-list li:last-child{border-bottom:none}
+.prog-wrap{display:flex;align-items:center;gap:.5rem;margin-top:.65rem}
+.prog-bar{flex:1;height:4px;background:var(--cream2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--gold);border-radius:2px}
+.prog-txt{font-size:.7rem;font-family:Arial,sans-serif;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:var(--r);width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-head{background:var(--navy);color:#fff;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;border-radius:var(--r) var(--r) 0 0;position:sticky;top:0;z-index:1}
+.modal-head h3{font-size:1rem}
+.modal-close{background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:rgba(255,255,255,.15)}
+.modal-body{padding:1.25rem}
+.divider{border:none;border-top:1px solid var(--border);margin:1.25rem 0}
+.empty-state{text-align:center;padding:2.5rem;font-family:Arial,sans-serif;color:var(--muted)}
+.empty-state .es-i{font-size:2.5rem;margin-bottom:.75rem}
+.empty-state h3{color:var(--navy);margin-bottom:.4rem;font-size:1rem}
+.empty-state p{font-size:.85rem;line-height:1.6;margin-bottom:1rem}
+.qsh{font-family:Arial,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.65rem;border-bottom:1px solid var(--border);padding-bottom:.35rem}
+.cswatch{width:20px;height:20px;border-radius:4px;flex-shrink:0}
+input[type=color]{width:40px;height:36px;padding:2px;border:1px solid #c4b5fd;border-radius:var(--r2);cursor:pointer}
+@media(max-width:768px){
+  .page{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto}
+  .stats-inner{grid-template-columns:repeat(2,1fr)}
+  .story-img-inline{float:none;width:100%;margin:0 0 1rem 0}
+  .frow,.frow3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="owner-bar" id="ownerBar">🔐 Owner Mode Active — All content is editable. Changes are saved automatically to your browser.</div>
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="showHome()">Living <span>French</span></div>
+    <div class="nav-mid">
+      <button class="nb" onclick="showHome()">Accueil</button>
+      <button class="nb" onclick="showUnitsPage()">30 Unités</button>
+      <button class="nb obtn" id="ownerNavBtn" onclick="toggleOwner()" style="display:none">🔐 Owner Mode</button>
+    </div>
+  </div>
+</nav>
+
+<div id="homePage">
+  <div class="hero">
+    <h1>Bienvenue dans <em>Living French</em></h1>
+    <p>An immersive, AI-powered French language course with rich stories, vocabulary, audio, and intelligent exercises for every level.</p>
+    <div class="hero-btns">
+      <button class="btn btn-gold" onclick="showUnitsPage()">Commencer le Cours →</button>
+      <button class="btn btn-outline" onclick="showUnitsPage()">Voir les 30 Unités</button>
+    </div>
+  </div>
+  <div class="daily-strip">
+    <div class="daily-inner">
+      <div class="daily-label">Mot du Jour</div>
+      <div id="dw_word" class="daily-word">—</div>
+      <div id="dw_pron" class="daily-pron"></div>
+      <div style="display:flex;flex-direction:column;gap:.1rem;flex:1">
+        <div id="dw_def" class="daily-def">No daily word set yet</div>
+        <div id="dw_ex" class="daily-ex"></div>
+      </div>
+      <button class="play-mini" onclick="speak(DB.dailyWord.word,'fr-FR')" title="Listen in French">▶</button>
+      <button class="btn btn-sm btn-edit" id="dwEditBtn" style="display:none" onclick="openDWEditor()">✏️ Edit</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stats-inner">
+      <div class="stat"><div class="stat-n">30</div><div class="stat-l">Unités</div></div>
+      <div class="stat"><div class="stat-n" id="stSec">0</div><div class="stat-l">Sections</div></div>
+      <div class="stat"><div class="stat-n" id="stVoc">0</div><div class="stat-l">Mots Vocab</div></div>
+      <div class="stat"><div class="stat-n">AI</div><div class="stat-l">Powered</div></div>
+    </div>
+  </div>
+  <div style="max-width:1260px;margin:2rem auto;padding:0 1.25rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+      <h2 style="color:var(--navy);font-size:1.4rem">Aperçu des Unités</h2>
+      <div id="ownerLoginArea">
+        <button class="btn btn-gray btn-sm" onclick="showPwBox()">Owner Login</button>
+      </div>
+    </div>
+    <div id="pwBox" style="display:none;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;max-width:340px;margin-bottom:1.5rem">
+      <div style="font-family:Arial,sans-serif;font-size:.85rem;color:var(--muted);margin-bottom:.75rem">Enter your owner password to edit content:</div>
+      <div style="display:flex;gap:.5rem">
+        <input type="password" id="pwInp" class="finp" placeholder="Password" style="flex:1" onkeydown="if(event.key==='Enter')doPw()">
+        <button class="btn btn-edit btn-sm" onclick="doPw()">Unlock</button>
+      </div>
+      <div id="pwErr" style="color:var(--err);font-family:Arial,sans-serif;font-size:.78rem;margin-top:.4rem;display:none">Incorrect password. Try again.</div>
+    </div>
+    <div class="ugrid" id="homeGrid"></div>
+  </div>
+</div>
+
+<div id="unitsPage" style="display:none">
+  <div style="max-width:1260px;margin:0 auto;padding:2rem 1.25rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+      <div>
+        <h2 style="color:var(--navy);font-size:1.7rem">Toutes les Unités</h2>
+        <p style="color:var(--muted);font-family:Arial,sans-serif;font-size:.85rem">30 units — click to open any unit</p>
+      </div>
+      <button class="nb on" onclick="showHome()" style="background:rgba(26,46,74,.08);color:var(--navy)">← Accueil</button>
+    </div>
+    <div class="ugrid" id="allUnitsGrid"></div>
+  </div>
+</div>
+
+<div id="lessonPage" style="display:none">
+  <div class="page">
+    <aside class="sidebar" id="sidebarEl"></aside>
+    <main class="content" id="contentEl"></main>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Edit</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<script>
+const STORE='lf_v4';const PW='FrenchOwner2024';
+const COLORS=['#1a2e4a','#2d4a1e','#4a1e2d','#1e2d4a','#3d2a0a','#1e4a3d','#3d1e4a','#4a3d1e','#1e3d4a','#4a1e3d','#2a3a1a','#1a3a4a','#4a2a1e','#2a1e4a','#3a4a1e','#1a4a2a','#4a1a2a','#1a2a4a','#3a1a4a','#1a3a4a','#2e1a4a','#4a2e1a','#1a4a3a','#4a3a1a','#2a4a3a','#3a2a4a','#4a1e1e','#1e4a1e','#4a4a1e','#1e1e4a'];
+function mkUnit(i){return{id:'u'+(i+1),num:i+1,title:'',theme:'',color:COLORS[i%COLORS.length],sections:[mkSec(i+1,1),mkSec(i+1,2)]}}
+function mkSec(u,s){return{id:'u'+u+'s'+s,title:'',subtitle:'',partA:mkPart('A'),partB:mkPart('B'),grammar:{title:'',rules:'',conjVerb:'',conjRows:[],examples:[]}}}
+function mkPart(l){return{label:'Part '+l,vocab:[],storyTitle:'',storySubtitle:'',heroImg:null,storyParts:[],questions:[]}}
+function loadDB(){try{const d=localStorage.getItem(STORE);return d?JSON.parse(d):null}catch(e){return null}}
+function saveDB(){localStorage.setItem(STORE,JSON.stringify(DB));calcStats()}
+function initDB(){
+  const s=loadDB();
+  if(s&&s.units&&s.units.length===30)return s;
+  return{units:Array.from({length:30},(_,i)=>mkUnit(i)),dailyWord:{word:'bonjour',pron:'/bɔ̃.ʒuʁ/',def:'Hello / Good morning',ex:'Bonjour, comment allez-vous ?'}};
+}
+let DB=initDB(),ownerOn=false,curU=null,curS=null,curP='A',curTab='vocab',scores={},openU={},_imgs={};
+
+// ── OWNER ──────────────────────────────────────
+function showPwBox(){document.getElementById('pwBox').style.display='block';document.getElementById('pwInp').focus()}
+function doPw(){
+  if(document.getElementById('pwInp').value===PW){
+    ownerOn=true;document.body.classList.add('owner-on');
+    document.getElementById('ownerBar').classList.add('on');
+    document.getElementById('ownerNavBtn').style.display='inline-block';
+    document.getElementById('ownerNavBtn').textContent='🔓 Exit Owner Mode';
+    document.getElementById('dwEditBtn').style.display='inline-block';
+    document.getElementById('pwBox').style.display='none';
+    document.getElementById('ownerLoginArea').style.display='none';
+    document.getElementById('pwErr').style.display='none';
+    if(curU)renderContent();else{renderHomeGrid();renderAllUnitsGrid();}
+  }else{document.getElementById('pwErr').style.display='block'}
+}
+function toggleOwner(){
+  if(ownerOn){
+    ownerOn=false;document.body.classList.remove('owner-on');
+    document.getElementById('ownerBar').classList.remove('on');
+    document.getElementById('ownerNavBtn').textContent='🔐 Owner Mode';
+    document.getElementById('dwEditBtn').style.display='none';
+    document.getElementById('ownerLoginArea').style.display='';
+    if(curU)renderContent();
+  }else{showPwBox()}
+}
+
+// ── NAV ────────────────────────────────────────
+function showHome(){
+  hi('lessonPage');hi('unitsPage');sh('homePage');
+  renderHomeGrid();renderDailyWord();calcStats();
+}
+function showUnitsPage(){hi('lessonPage');hi('homePage');sh('unitsPage');renderAllUnitsGrid()}
+function showLesson(ui,si){
+  curU=DB.units[ui];curS=curU.sections[si];curP='A';curTab='vocab';
+  hi('homePage');hi('unitsPage');sh('lessonPage');
+  buildSidebar();renderContent();
+}
+function hi(id){const e=document.getElementById(id);if(e)e.style.display='none'}
+function sh(id){const e=document.getElementById(id);if(e)e.style.display=''}
+
+// ── DAILY WORD ─────────────────────────────────
+function renderDailyWord(){
+  const d=DB.dailyWord||{};
+  set('dw_word',d.word||'—');set('dw_pron',d.pron||'');set('dw_def',d.def||'No daily word set yet');set('dw_ex',d.ex||'');
+}
+function set(id,txt){const e=document.getElementById(id);if(e)e.textContent=txt}
+function openDWEditor(){
+  const d=DB.dailyWord||{};
+  openModal('Edit Daily Word',`
+    <div class="fl"><label>French Word</label><input class="finp" id="dw_w" value="${esc(d.word||'')}"></div>
+    <div class="fl"><label>Pronunciation (IPA or phonetic)</label><input class="finp" id="dw_p" value="${esc(d.pron||'')}"></div>
+    <div class="fl"><label>Definition / Translation (English)</label><input class="finp" id="dw_d" value="${esc(d.def||'')}"></div>
+    <div class="fl"><label>Example sentence (French)</label><textarea class="finp" id="dw_e" rows="2">${esc(d.ex||'')}</textarea></div>
+    <div class="save-row"><button class="btn btn-ok" onclick="saveDW()">Save</button><span class="saved-msg" id="dw_sv">Saved!</span></div>`);
+}
+function saveDW(){DB.dailyWord={word:v('dw_w'),pron:v('dw_p'),def:v('dw_d'),ex:v('dw_e')};saveDB();renderDailyWord();showSv('dw_sv')}
+
+// ── GRIDS ──────────────────────────────────────
+function renderHomeGrid(){document.getElementById('homeGrid').innerHTML=DB.units.slice(0,6).map((u,i)=>unitCard(u,i)).join('')}
+function renderAllUnitsGrid(){document.getElementById('allUnitsGrid').innerHTML=DB.units.map((u,i)=>unitCard(u,i)).join('')}
+function unitCard(u,i){
+  const hasT=u.title||u.sections.some(s=>s.title);
+  const pct=hasT?Math.round(u.sections.filter(s=>s.title).length/u.sections.length*100):0;
+  const eBtn=ownerOn?`<button class="btn btn-sm btn-edit" onclick="event.stopPropagation();openUnitEd(${i})" style="margin-top:.65rem;width:100%">✏️ Edit Unit</button>`:'';
+  return`<div class="ucard" onclick="showLesson(${i},0)">
+    <div class="ucard-h" style="background:${u.color}">
+      <div class="ucard-num">Unité ${u.num}</div>
+      <h3>${u.title||'<em style="opacity:.5">Click to name this unit</em>'}</h3>
+      <div class="ucard-theme">${u.theme||''}</div>
+    </div>
+    <div class="ucard-b">
+      <ul class="sec-list">
+        ${u.sections.map(s=>`<li><span style="color:var(--gold)">▸</span>${s.title||'<em style="color:var(--light)">Untitled section</em>'}</li>`).join('')}
+      </ul>
+      <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div><span class="prog-txt">${pct}%</span></div>
+      ${eBtn}
+    </div>
+  </div>`;
+}
+
+// ── UNIT EDITOR ────────────────────────────────
+function openUnitEd(ui){
+  const u=DB.units[ui];
+  openModal(`Edit Unit ${u.num}`,`
+    <div class="fl"><label>Unit Title (French)</label><input class="finp" id="ue_t" value="${esc(u.title)}"></div>
+    <div class="fl"><label>Theme / Description (English)</label><input class="finp" id="ue_th" value="${esc(u.theme)}"></div>
+    <div class="frow"><div class="fl"><label>Header Color</label><input type="color" id="ue_c" value="${u.color}"></div></div>
+    <div style="margin-top:.75rem;margin-bottom:.5rem;font-family:Arial,sans-serif;font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em">Sections</div>
+    ${u.sections.map((s,si)=>`
+      <div style="background:#f9f5ff;border:1px solid #c4b5fd;border-radius:var(--r2);padding:.7rem;margin-bottom:.5rem">
+        <div style="font-family:Arial,sans-serif;font-size:.73rem;font-weight:700;color:var(--edit);margin-bottom:.45rem">Section ${si+1}</div>
+        <div class="frow">
+          <input class="finp" id="ue_s${si}_t" placeholder="Section title" value="${esc(s.title)}">
+          <input class="finp" id="ue_s${si}_s" placeholder="Subtitle" value="${esc(s.subtitle)}">
+        </div>
+      </div>`).join('')}
+    <div class="save-row"><button class="btn btn-ok" onclick="saveUnitEd(${ui})">Save Unit</button><span class="saved-msg" id="ue_sv">Saved!</span></div>`);
+}
+function saveUnitEd(ui){
+  const u=DB.units[ui];
+  u.title=v('ue_t');u.theme=v('ue_th');u.color=v('ue_c');
+  u.sections.forEach((s,si)=>{s.title=v(`ue_s${si}_t`);s.subtitle=v(`ue_s${si}_s`)});
+  saveDB();showSv('ue_sv');
+  setTimeout(()=>{closeModal();renderHomeGrid();renderAllUnitsGrid();buildSidebar();renderContent()},750);
+}
+
+// ── SIDEBAR ────────────────────────────────────
+function buildSidebar(){
+  const ui=DB.units.indexOf(curU);
+  document.getElementById('sidebarEl').innerHTML=DB.units.map((u,i)=>{
+    const open=(openU[i]!==false)&&i===ui;
+    return`<div class="ug">
+      <div class="uh ${open?'open':''}" onclick="togSide(${i})">
+        <div class="cswatch" style="background:${u.color}"></div>
+        <span class="uh-title">U${u.num}: ${u.title||'Untitled'}</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="ul ${open?'open':''}">
+        ${u.sections.map((s,si)=>`
+          <div class="sl ${curS&&curS.id===s.id?'on':''}" onclick="showLesson(${i},${si})">
+            <span style="font-size:.65rem;flex-shrink:0">📖</span>
+            <span>${s.title||'Section '+(si+1)}</span>
+          </div>`).join('')}
+        ${ownerOn?`<div class="sl" style="color:var(--edit)" onclick="openUnitEd(${i})"><span>✏️</span><span>Edit Unit ${u.num}</span></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function togSide(i){openU[i]=openU[i]===false?true:false;buildSidebar()}
+
+// ── CONTENT ────────────────────────────────────
+function renderContent(){
+  const ui=DB.units.indexOf(curU),si=curU.sections.indexOf(curS);
+  const el=document.getElementById('contentEl');
+  el.innerHTML=`
+    <div class="bread">
+      <a onclick="showUnitsPage()">Unités</a> ›
+      <a onclick="${ownerOn?`openUnitEd(${ui})`:`showLesson(${ui},0)`}">${curU.title||'Unité '+curU.num}</a> ›
+      ${curS.title||'Section '+(si+1)}
+    </div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem">
+      <div>
+        <h1 class="ct">${curS.title||'<em style="color:var(--muted)">Untitled Section</em>'}</h1>
+        <p class="cs">${curS.subtitle||''}</p>
+      </div>
+      ${ownerOn?`<div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-sm btn-edit" onclick="openSecEd(${ui},${si})">✏️ Section</button>
+        <button class="btn btn-sm btn-edit" onclick="openUnitEd(${ui})">✏️ Unit</button>
+      </div>`:''}
+    </div>
+    <div class="ptoggle">
+      <button class="pbtn ${curP==='A'?'on':''}" onclick="swP('A')">Part A</button>
+      <button class="pbtn ${curP==='B'?'on':''}" onclick="swP('B')">Part B</button>
+    </div>
+    <div class="tabs">
+      <button class="tab ${curTab==='vocab'?'on':''}" onclick="swT('vocab')">📚 Vocabulaire</button>
+      <button class="tab ${curTab==='story'?'on':''}" onclick="swT('story')">📖 Histoire</button>
+      <button class="tab ${curTab==='questions'?'on':''}" onclick="swT('questions')">❓ Questions</button>
+      <button class="tab ${curTab==='grammar'?'on':''}" onclick="swT('grammar')">📝 Grammaire</button>
+    </div>
+    <div id="tabContent"></div>`;
+  renderTab();
+}
+function swP(p){curP=p;renderContent()}
+function swT(t){curTab=t;renderContent()}
+function renderTab(){const el=document.getElementById('tabContent');({vocab:rVocab,story:rStory,questions:rQs,grammar:rGrammar})[curTab](el)}
+
+// ── SECTION EDITOR ─────────────────────────────
+function openSecEd(ui,si){
+  const s=DB.units[ui].sections[si];
+  openModal('Edit Section',`
+    <div class="fl"><label>Section Title</label><input class="finp" id="se_t" value="${esc(s.title)}"></div>
+    <div class="fl"><label>Subtitle</label><input class="finp" id="se_s" value="${esc(s.subtitle)}"></div>
+    <div class="save-row"><button class="btn btn-ok" onclick="saveSecEd(${ui},${si})">Save</button><span class="saved-msg" id="se_sv">Saved!</span></div>`);
+}
+function saveSecEd(ui,si){
+  const s=DB.units[ui].sections[si];s.title=v('se_t');s.subtitle=v('se_s');
+  saveDB();showSv('se_sv');setTimeout(()=>{closeModal();buildSidebar();renderContent()},700);
+}
+
+// ── VOCAB ──────────────────────────────────────
+function rVocab(el){
+  const part=curS['part'+curP],vocab=part.vocab||[];
+  const ui=DB.units.indexOf(curU),si=curU.sections.indexOf(curS);
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.65rem">
+    <div><strong style="color:var(--navy)">${esc(part.label)}</strong>
+    <span style="font-family:Arial,sans-serif;font-size:.8rem;color:var(--muted);margin-left:.5rem">${vocab.length} words</span></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      ${vocab.length?`<button class="ai-btn" onclick="speakAll()">🔊 Read All Aloud</button><button class="ai-btn" onclick="stopSpk()" style="background:#555">⏹ Stop</button>`:''}
+      ${ownerOn?`<button class="btn btn-sm btn-edit" onclick="openVocabEd(${ui},${si},'${curP}')">✏️ Add / Edit Words</button>`:''}
+    </div>
+  </div>`;
+  if(!vocab.length){h+=emptyS('📚','No vocabulary yet',ownerOn?'Click "Add / Edit Words" to begin.':'Content coming soon.')}
+  else{
+    h+=`<div class="vgrid">`;
+    vocab.forEach((w,wi)=>{
+      h+=`<div class="vc" onclick="speak('${esc(w.fr)}','fr-FR')">
+        <div class="vc-img">${w.imgData?`<img src="${w.imgData}" alt="${esc(w.fr)}">`:`<span>${w.emoji||'🇫🇷'}</span>`}</div>
+        <div class="vc-fr">${esc(w.fr)}</div>
+        <div class="vc-en">${esc(w.en)}</div>
+        ${w.gender?`<span class="vc-gender ${w.gender==='m'?'gm':'gf'}">${w.gender==='m'?'masc.':'fém.'}</span>`:''}
+        <button class="vc-play" onclick="event.stopPropagation();speak('${esc(w.fr)}','fr-FR')" title="Listen">▶</button>
+        ${ownerOn?`<button class="vc-edit-btn" onclick="event.stopPropagation();openWordEd(${ui},${si},'${curP}',${wi})" title="Edit">✏</button>`:''}
+      </div>`;
+    });
+    h+=`</div>`;
+  }
+  h+=aiPanel('vocab');
+  el.innerHTML=h;
+}
+function speakAll(){const p=curS['part'+curP];const w=(p.vocab||[]).map(x=>x.fr).join(', ');if(w)speak(w,'fr-FR',0.75)}
+function stopSpk(){window.speechSynthesis.cancel()}
+
+function openVocabEd(ui,si,pl){
+  const part=DB.units[ui].sections[si]['part'+pl];const vocab=part.vocab||[];
+  _imgs={};window._vrc=vocab.length;
+  openModal('Edit Vocabulary — Part '+pl,`
+    <p style="font-family:Arial,sans-serif;font-size:.82rem;color:var(--muted);margin-bottom:1rem">Add, edit or reorder vocabulary words. Each word can have an image, gender, and emoji.</p>
+    <div id="vRows">${vocab.map((w,i)=>vRow(i,w)).join('')}</div>
+    <div style="display:flex;gap:.5rem;margin:.75rem 0">
+      <button class="btn btn-sm btn-ok" onclick="addVRow()">+ Add Word</button>
+    </div>
+    <div class="save-row">
+      <button class="btn btn-ok" onclick="saveVocab(${ui},${si},'${pl}')">Save All Words</button>
+      <button class="btn btn-danger btn-sm" onclick="if(confirm('Clear all words?')){DB.units[${ui}].sections[${si}]['part${pl}'].vocab=[];saveDB();closeModal();renderContent()}">Clear All</button>
+      <span class="saved-msg" id="vc_sv">Saved!</span>
+    </div>`);
+}
+function vRow(i,w){w=w||{};return`<div class="v-row" id="vr${i}" style="background:#f9f5ff;border:1px solid #c4b5fd;border-radius:var(--r2);padding:.65rem;margin-bottom:.5rem">
+  <div class="frow3" style="margin-bottom:.4rem">
+    <input class="finp" id="vr${i}_fr" placeholder="French word *" value="${esc(w.fr||'')}">
+    <input class="finp" id="vr${i}_en" placeholder="English translation" value="${esc(w.en||'')}">
+    <select class="finp" id="vr${i}_g">
+      <option value="" ${!w.gender?'selected':''}>No gender</option>
+      <option value="m" ${w.gender==='m'?'selected':''}>Masculine (m)</option>
+      <option value="f" ${w.gender==='f'?'selected':''}>Feminine (f)</option>
+    </select>
+  </div>
+  <div class="frow" style="margin-bottom:.4rem">
+    <input class="finp" id="vr${i}_em" placeholder="Emoji 🇫🇷" value="${esc(w.emoji||'')}">
+    <input class="finp" id="vr${i}_pr" placeholder="Pronunciation" value="${esc(w.pronunciation||'')}">
+  </div>
+  <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+    <label style="font-family:Arial,sans-serif;font-size:.73rem;color:var(--muted);flex-shrink:0">Image:</label>
+    <div class="img-upload-zone" style="flex:1;min-width:160px;padding:.5rem">
+      <input type="file" accept="image/*" onchange="handleVI(event,${i})">
+      ${w.imgData?`<img src="${w.imgData}" style="max-height:55px;border-radius:4px;max-width:100%;display:block;margin:0 auto" id="vp${i}">`:`<span style="font-family:Arial,sans-serif;font-size:.73rem;color:var(--muted)" id="vp${i}">Upload image (or paste URL)</span>`}
+    </div>
+    <button class="btn btn-sm btn-danger" onclick="rmVRow(${i})">✕</button>
+  </div>
+</div>`}
+function addVRow(){const c=document.getElementById('vRows');const i=window._vrc++;const d=document.createElement('div');d.innerHTML=vRow(i,{});c.appendChild(d.firstElementChild)}
+function rmVRow(i){const r=document.getElementById('vr'+i);if(r)r.style.display='none'}
+function handleVI(e,i){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{_imgs[i]=ev.target.result;const p=document.getElementById('vp'+i);if(p){p.innerHTML='';const img=document.createElement('img');img.src=ev.target.result;img.style.cssText='max-height:55px;border-radius:4px;max-width:100%;display:block;margin:0 auto';p.appendChild(img)}};r.readAsDataURL(f)}
+function saveVocab(ui,si,pl){
+  const part=DB.units[ui].sections[si]['part'+pl];
+  const rows=document.querySelectorAll('.v-row:not([style*="display: none"])');
+  part.vocab=[];
+  rows.forEach(row=>{
+    const i=row.id.replace('vr','');
+    const fr=document.getElementById('vr'+i+'_fr')?.value.trim();
+    if(!fr)return;
+    part.vocab.push({fr,en:document.getElementById('vr'+i+'_en')?.value.trim()||'',gender:document.getElementById('vr'+i+'_g')?.value||'',emoji:document.getElementById('vr'+i+'_em')?.value.trim()||'',pronunciation:document.getElementById('vr'+i+'_pr')?.value.trim()||'',imgData:_imgs[i]||null});
+  });
+  _imgs={};saveDB();showSv('vc_sv');setTimeout(()=>{closeModal();renderContent()},700);
+}
+function openWordEd(ui,si,pl,wi){
+  const w=DB.units[ui].sections[si]['part'+pl].vocab[wi];_imgs={};
+  openModal('Edit: '+w.fr,`
+    ${vRow('e',w)}
+    <div class="save-row">
+      <button class="btn btn-ok" onclick="saveWord(${ui},${si},'${pl}',${wi})">Save</button>
+      <button class="btn btn-danger btn-sm" onclick="delWord(${ui},${si},'${pl}',${wi})">Delete</button>
+      <span class="saved-msg" id="sw_sv">Saved!</span>
+    </div>`);
+}
+function saveWord(ui,si,pl,wi){
+  const w=DB.units[ui].sections[si]['part'+pl].vocab[wi];
+  w.fr=v('vre_fr')||w.fr;w.en=v('vre_en');w.gender=v('vre_g');w.emoji=v('vre_em');w.pronunciation=v('vre_pr');
+  if(_imgs['e'])w.imgData=_imgs['e'];_imgs={};saveDB();showSv('sw_sv');setTimeout(()=>{closeModal();renderContent()},700);
+}
+function delWord(ui,si,pl,wi){if(!confirm('Delete this word?'))return;DB.units[ui].sections[si]['part'+pl].vocab.splice(wi,1);saveDB();closeModal();renderContent()}
+
+// ── STORY ──────────────────────────────────────
+function rStory(el){
+  const part=curS['part'+curP],sp=part.storyParts||[];
+  const ui=DB.units.indexOf(curU),si=curU.sections.indexOf(curS);
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;flex-wrap:wrap;gap:.65rem">
+    <div>
+      <strong style="color:var(--navy);font-size:1.05rem">${part.storyTitle?esc(part.storyTitle):'<em style="color:var(--muted)">No story title yet</em>'}</strong>
+      ${part.storySubtitle?`<div style="font-family:Arial,sans-serif;font-size:.82rem;color:var(--muted)">${esc(part.storySubtitle)}</div>`:''}
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      ${sp.length?`<button class="ai-btn" onclick="readStory()">🔊 Read Aloud</button><button class="ai-btn" onclick="stopSpk()" style="background:#555">⏹ Stop</button>`:''}
+      ${ownerOn?`<button class="btn btn-sm btn-edit" onclick="openStoryEd(${ui},${si},'${curP}')">✏️ Edit Story</button>`:''}
+    </div>
+  </div>`;
+  if(!sp.length){h+=emptyS('📖','No story yet',ownerOn?'Click "Edit Story" to add content.':'Coming soon.')}
+  else{
+    if(part.heroImg)h+=`<div class="story-hero"><img src="${part.heroImg}" alt="Story hero"></div>`;
+    const speedSel=`<select class="speed-sel" id="spdSel" onchange="">
+      <option value="0.6">Slow</option><option value="0.8" selected>Normal</option><option value="1.0">Fast</option>
+    </select>`;
+    h+=`<div class="audio-bar"><button class="play-btn" onclick="readStory()">▶</button><span class="audio-lbl">Click to listen • French audio via browser TTS</span>${speedSel}</div>`;
+    sp.forEach((p,i)=>{
+      h+=`<div class="clearfix" style="margin-bottom:1.5rem">`;
+      if(p.imgData)h+=`<figure class="story-img-inline"><img src="${p.imgData}" alt="illustration"><figcaption>${esc(p.cap||'Illustration')}</figcaption></figure>`;
+      h+=`<div class="story-txt"><p>${p.text}</p></div></div>`;
+    });
+  }
+  h+=aiPanel('story');
+  el.innerHTML=h;
+}
+function readStory(){
+  const p=curS['part'+curP],sp=p.storyParts||[];
+  const txt=sp.map(x=>x.text.replace(/<[^>]+>/g,'')).join(' ');
+  if(!txt)return;
+  const spd=parseFloat(document.getElementById('spdSel')?.value||0.8);
+  speak(txt,'fr-FR',spd);
+}
+function openStoryEd(ui,si,pl){
+  const part=DB.units[ui].sections[si]['part'+pl],sp=part.storyParts||[];
+  _imgs={};window._src=sp.length;
+  openModal('Edit Story — Part '+pl,`
+    <div class="fl"><label>Story Title (French)</label><input class="finp" id="st_t" value="${esc(part.storyTitle||'')}"></div>
+    <div class="fl"><label>Subtitle (English)</label><input class="finp" id="st_s" value="${esc(part.storySubtitle||'')}"></div>
+    <div class="fl"><label>Hero / Banner Image</label>
+      <div class="img-upload-zone">
+        <input type="file" accept="image/*" onchange="handleHero(event)">
+        <div class="ui">🖼️</div><p>Click to upload banner image</p>
+        ${part.heroImg?`<img src="${part.heroImg}" class="img-preview" style="display:block" id="hero_prev">`:`<img class="img-preview" id="hero_prev">`}
+      </div>
+    </div>
+    <div style="margin-top:.75rem;font-family:Arial,sans-serif;font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem">Story Paragraphs</div>
+    <div id="stRows">${sp.map((p,i)=>stRow(i,p)).join('')}</div>
+    <button class="btn btn-sm btn-ok" onclick="addStRow()" style="margin:.65rem 0">+ Add Paragraph</button>
+    <div class="save-row">
+      <button class="btn btn-ok" onclick="saveStory(${ui},${si},'${pl}')">Save Story</button>
+      <span class="saved-msg" id="st_sv">Saved!</span>
+    </div>`);
+}
+function stRow(i,p){p=p||{};return`<div class="s-row" id="sr${i}" style="background:#f9f5ff;border:1px solid #c4b5fd;border-radius:var(--r2);padding:.75rem;margin-bottom:.5rem">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem">
+    <span style="font-family:Arial,sans-serif;font-size:.75rem;font-weight:700;color:var(--edit)">Paragraph ${i+1}</span>
+    <button class="btn btn-sm btn-danger" onclick="rmStRow(${i})">Remove</button>
+  </div>
+  <div class="fl"><label>Text (French)</label><textarea class="finp" id="sr${i}_t" rows="4">${esc(p.text||'')}</textarea></div>
+  <div class="frow">
+    <div class="fl"><label>Inline Image</label>
+      <div class="img-upload-zone" style="padding:.5rem">
+        <input type="file" accept="image/*" onchange="handleStImg(event,${i})">
+        ${p.imgData?`<img src="${p.imgData}" style="max-height:65px;border-radius:4px;max-width:100%;display:block;margin:0 auto">`:`<p>Upload</p>`}
+      </div>
+    </div>
+    <div class="fl"><label>Caption</label><input class="finp" id="sr${i}_c" value="${esc(p.cap||'')}"></div>
+  </div>
+</div>`}
+function addStRow(){const c=document.getElementById('stRows');const i=window._src++;const d=document.createElement('div');d.innerHTML=stRow(i,{});c.appendChild(d.firstElementChild)}
+function rmStRow(i){const r=document.getElementById('sr'+i);if(r)r.style.display='none'}
+function handleHero(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{_imgs['__hero']=ev.target.result;const p=document.getElementById('hero_prev');if(p){p.src=ev.target.result;p.style.display='block'}};r.readAsDataURL(f)}
+function handleStImg(e,i){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{_imgs['s'+i]=ev.target.result};r.readAsDataURL(f)}
+function saveStory(ui,si,pl){
+  const part=DB.units[ui].sections[si]['part'+pl];
+  part.storyTitle=v('st_t');part.storySubtitle=v('st_s');
+  if(_imgs['__hero'])part.heroImg=_imgs['__hero'];
+  const rows=document.querySelectorAll('.s-row:not([style*="display: none"])');
+  part.storyParts=[];
+  rows.forEach(row=>{
+    const i=row.id.replace('sr','');
+    const txt=document.getElementById('sr'+i+'_t')?.value.trim();
+    if(!txt)return;
+    part.storyParts.push({text:txt,cap:document.getElementById('sr'+i+'_c')?.value.trim()||'',imgData:_imgs['s'+i]||null});
+  });
+  _imgs={};saveDB();showSv('st_sv');setTimeout(()=>{closeModal();renderContent()},700);
+}
+
+// ── QUESTIONS ──────────────────────────────────
+function rQs(el){
+  const part=curS['part'+curP],qs=part.questions||[];
+  const ui=DB.units.indexOf(curU),si=curU.sections.indexOf(curS);
+  const sk=curS.id+'_'+curP;
+  if(!scores[sk])scores[sk]={c:0,a:{}};
+  const sc=scores[sk];
+  const byT={tf:[],mc:[],fill:[],typein:[]};
+  qs.forEach(q=>{if(byT[q.type])byT[q.type].push(q)});
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;flex-wrap:wrap;gap:.65rem">
+    <div><strong style="color:var(--navy)">Questions de Compréhension</strong>
+    <span style="font-family:Arial,sans-serif;font-size:.8rem;color:var(--muted);margin-left:.5rem">${qs.length} questions</span></div>
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <span class="score-pill" id="scPill">${sc.c}/${Object.keys(sc.a).length}</span>
+      <button class="ai-btn" onclick="resetQ('${sk}')">🔄 Reset</button>
+      ${ownerOn?`<button class="btn btn-sm btn-edit" onclick="openQEd(${ui},${si},'${curP}')">✏️ Edit Questions</button>`:''}
+    </div>
+  </div>`;
+  if(!qs.length){h+=emptyS('❓','No questions yet',ownerOn?'Click "Edit Questions" to add comprehension questions.':'Coming soon.')}
+  else{
+    ['tf','mc','fill','typein'].forEach(t=>{
+      if(!byT[t].length)return;
+      const labels={tf:'✅ Vrai ou Faux',mc:'🔵 Choix Multiple',fill:'📝 Mot Manquant',typein:'⌨️ Écrire la Réponse'};
+      h+=`<div style="margin-bottom:1.25rem"><div class="qsh">${labels[t]} (${byT[t].length})</div>`;
+      byT[t].forEach(q=>{h+=renderQ(q,sk)});
+      h+='</div>';
+    });
+  }
+  h+=aiPanel('questions');
+  el.innerHTML=h;
+}
+function renderQ(q,sk){
+  const ans=scores[sk]?.a[q.id];
+  let h=`<div class="qblock" id="qb_${q.id}">`;
+  if(q.type==='tf'){
+    h+=`<span class="qtag q-tf">Vrai / Faux</span><p class="qtxt">${q.text}</p>
+      <div class="tf-row">
+        <button class="tf-btn tf-t ${ans===true?'sel':''}" onclick="doTF('${q.id}','${sk}',true,${q.answer})">✓ Vrai</button>
+        <button class="tf-btn tf-f ${ans===false?'sel':''}" onclick="doTF('${q.id}','${sk}',false,${q.answer})">✗ Faux</button>
+      </div><div id="fb_${q.id}"></div>`;
+  }else if(q.type==='mc'||q.type==='fill'){
+    h+=`<span class="qtag ${q.type==='mc'?'q-mc':'q-fill'}">${q.type==='mc'?'Choix Multiple':'Mot Manquant'}</span><p class="qtxt">${q.text}</p><div class="qopts">`;
+    (q.options||[]).forEach((o,oi)=>{h+=`<label class="qopt ${ans===oi?'sel':''}"><input type="radio" name="q_${q.id}" value="${oi}" onchange="doMC('${q.id}','${sk}',${oi},${q.answer})"> ${esc(o)}</label>`});
+    h+=`</div><div id="fb_${q.id}"></div>`;
+  }else{
+    h+=`<span class="qtag q-type">Écrire</span><p class="qtxt">${q.text}</p>
+      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+        <input class="qinp" id="qi_${q.id}" style="max-width:300px" placeholder="Votre réponse..." ${ans!==undefined?`disabled value="${esc(String(ans))}"`:''}> 
+        <button class="qcheck" onclick="doType('${q.id}','${sk}')">Vérifier</button>
+      </div>
+      <input type="hidden" id="qa_${q.id}" value="${esc(String(q.answer||''))}">
+      <div id="fb_${q.id}"></div>`;
+  }
+  h+='</div>';return h;
+}
+function doTF(qid,sk,ua,correct){if(scores[sk].a[qid]!==undefined)return;scores[sk].a[qid]=ua;const ok=ua===correct;if(ok)scores[sk].c++;document.getElementById('fb_'+qid).innerHTML=fbH(ok,ok?'✓ Correct !':'✗ La réponse est '+(correct?'Vrai':'Faux')+'.');updSc(sk)}
+function doMC(qid,sk,ua,correct){if(scores[sk].a[qid]!==undefined)return;scores[sk].a[qid]=ua;const ok=ua===correct;if(ok)scores[sk].c++;document.getElementById('fb_'+qid).innerHTML=fbH(ok,ok?'✓ Bravo !':'✗ Bonne réponse : option '+(correct+1)+'.');updSc(sk)}
+function doType(qid,sk){if(scores[sk].a[qid]!==undefined)return;const inp=document.getElementById('qi_'+qid);const ua=inp.value.trim().toLowerCase();const correct=(document.getElementById('qa_'+qid)?.value||'').toLowerCase();const ok=ua===correct||correct.includes(ua)&&ua.length>2;scores[sk].a[qid]=ua;if(ok)scores[sk].c++;inp.classList.add(ok?'ok':'bad');inp.disabled=true;document.getElementById('fb_'+qid).innerHTML=fbH(ok,ok?'✓ Parfait !':'✗ Bonne réponse : "'+correct+'"');updSc(sk)}
+function fbH(ok,msg){return`<div class="qfb ${ok?'fb-ok':'fb-bad'}">${msg}</div>`}
+function updSc(sk){const sc=scores[sk];const e=document.getElementById('scPill');if(e)e.textContent=sc.c+'/'+Object.keys(sc.a).length}
+function resetQ(sk){scores[sk]={c:0,a:{}};renderTab()}
+
+function openQEd(ui,si,pl){
+  const part=DB.units[ui].sections[si]['part'+pl],qs=part.questions||[];window._qrc=qs.length;
+  openModal('Edit Questions — Part '+pl,`
+    <p style="font-family:Arial,sans-serif;font-size:.82rem;color:var(--muted);margin-bottom:1rem">Add comprehension questions. Types: True/False, Multiple Choice (4 options), Fill-in-blank, Type Answer.</p>
+    <div id="qRows">${qs.map((q,i)=>qRow(i,q)).join('')}</div>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.75rem 0">
+      <button class="btn btn-sm btn-ok" onclick="addQRow('tf')">+ True/False</button>
+      <button class="btn btn-sm btn-ok" onclick="addQRow('mc')">+ Multiple Choice</button>
+      <button class="btn btn-sm btn-ok" onclick="addQRow('fill')">+ Fill-in-blank</button>
+      <button class="btn btn-sm btn-ok" onclick="addQRow('typein')">+ Type Answer</button>
+    </div>
+    <div class="save-row">
+      <button class="btn btn-ok" onclick="saveQs(${ui},${si},'${pl}')">Save All Questions</button>
+      <button class="btn btn-danger btn-sm" onclick="if(confirm('Clear all questions?')){DB.units[${ui}].sections[${si}]['part${pl}'].questions=[];saveDB();closeModal();renderContent()}">Clear All</button>
+      <span class="saved-msg" id="qe_sv">Saved!</span>
+    </div>`);
+}
+function qRow(i,q){q=q||{type:'tf',text:'',answer:true,options:[]};const isC=q.type==='mc'||q.type==='fill';const lbl={tf:'True/False',mc:'Multiple Choice',fill:'Fill-in-blank',typein:'Type Answer'}[q.type]||q.type;
+return`<div class="q-row" id="qr${i}" style="background:#f9f5ff;border:1px solid #c4b5fd;border-radius:var(--r2);padding:.7rem;margin-bottom:.5rem">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem">
+    <span style="font-family:Arial,sans-serif;font-size:.73rem;font-weight:700;color:var(--edit)">${lbl}</span>
+    <button class="btn btn-sm btn-danger" onclick="rmQRow(${i})">✕</button>
+  </div>
+  <input type="hidden" id="qr${i}_tp" value="${q.type}">
+  <div class="fl"><label>Question Text</label><textarea class="finp" id="qr${i}_tx" rows="2">${esc(q.text||'')}</textarea></div>
+  ${q.type==='tf'?`<div class="fl"><label>Correct Answer</label><select class="finp" id="qr${i}_an"><option value="true" ${q.answer===true||q.answer==='true'?'selected':''}>Vrai (True)</option><option value="false" ${q.answer===false||q.answer==='false'?'selected':''}>Faux (False)</option></select></div>`:''}
+  ${isC?`<div class="fl"><label>Options (one per line, 4 max)</label><textarea class="finp" id="qr${i}_op" rows="4">${(q.options||[]).join('\n')}</textarea></div><div class="fl"><label>Correct Option Index (0 = first)</label><input class="finp" id="qr${i}_an" type="number" min="0" max="3" value="${q.answer||0}"></div>`:''}
+  ${q.type==='typein'?`<div class="fl"><label>Correct Answer</label><input class="finp" id="qr${i}_an" value="${esc(String(q.answer||''))}"></div>`:''}
+</div>`}
+function addQRow(t){const c=document.getElementById('qRows');const i=window._qrc++;const d=document.createElement('div');d.innerHTML=qRow(i,{type:t,text:'',answer:t==='tf'?true:0,options:t==='mc'||t==='fill'?['','','','']:[]});c.appendChild(d.firstElementChild)}
+function rmQRow(i){const r=document.getElementById('qr'+i);if(r)r.style.display='none'}
+function saveQs(ui,si,pl){
+  const part=DB.units[ui].sections[si]['part'+pl];
+  const rows=document.querySelectorAll('.q-row:not([style*="display: none"])');
+  part.questions=[];
+  rows.forEach(row=>{
+    const i=row.id.replace('qr','');
+    const t=document.getElementById('qr'+i+'_tp')?.value;
+    const tx=document.getElementById('qr'+i+'_tx')?.value.trim();
+    if(!tx)return;
+    let answer,options;
+    if(t==='tf')answer=document.getElementById('qr'+i+'_an')?.value==='true';
+    else if(t==='mc'||t==='fill'){const op=document.getElementById('qr'+i+'_op')?.value||'';options=op.split('\n').map(s=>s.trim()).filter(Boolean);answer=parseInt(document.getElementById('qr'+i+'_an')?.value)||0}
+    else answer=document.getElementById('qr'+i+'_an')?.value.trim()||'';
+    part.questions.push({id:'q_'+Date.now()+'_'+i,type:t,text:tx,answer,options});
+  });
+  saveDB();showSv('qe_sv');setTimeout(()=>{closeModal();renderContent()},700);
+}
+
+// ── GRAMMAR ────────────────────────────────────
+function rGrammar(el){
+  const g=curS.grammar||{};const ui=DB.units.indexOf(curU),si=curU.sections.indexOf(curS);
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;flex-wrap:wrap;gap:.65rem">
+    <strong style="color:var(--navy);font-size:1.05rem">${g.title?esc(g.title):'<em style="color:var(--muted)">No grammar title yet</em>'}</strong>
+    ${ownerOn?`<button class="btn btn-sm btn-edit" onclick="openGramEd(${ui},${si})">✏️ Edit Grammar</button>`:''}
+  </div>`;
+  if(!g.title&&!g.rules){h+=emptyS('📝','No grammar content yet',ownerOn?'Click "Edit Grammar" to add rules, conjugations, and examples.':'Coming soon.')}
+  else{
+    (g.rules||'').split('\n---\n').forEach(block=>{
+      const lines=block.trim().split('\n');const head=lines[0].replace(/^#+\s*/,'');const body=lines.slice(1).join('\n').trim();
+      if(head||body)h+=`<div class="card" style="margin-bottom:.85rem"><div class="card-h" style="background:${curU.color||'var(--navy)'}"><h3>${esc(head)}</h3></div><div class="card-b"><div class="gram-rule">${esc(body).replace(/\n/g,'<br>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}</div></div></div>`;
+    });
+    if(g.conjVerb&&g.conjRows.length){h+=`<div class="card" style="margin-bottom:.85rem"><div class="card-h" style="background:${curU.color||'var(--navy)'}"><h3>Conjugaison: ${esc(g.conjVerb)}</h3><button class="ai-btn" onclick="spkConj()">🔊 Listen</button></div><div class="card-b"><table class="conj-table"><thead><tr><th>Pronom</th><th>Forme</th><th>English</th></tr></thead><tbody>${g.conjRows.map(r=>`<tr><td class="conj-fr">${esc(r[0]||'')}</td><td class="conj-fr">${esc(r[1]||'')}</td><td>${esc(r[2]||'')}</td></tr>`).join('')}</tbody></table></div></div>`}
+    if(g.examples&&g.examples.length){h+=`<div class="card" style="margin-bottom:.85rem"><div class="card-h" style="background:${curU.color||'var(--navy)'}"><h3>Exemples</h3><button class="ai-btn" onclick="spkExs()">🔊 Listen</button></div><div class="card-b">${g.examples.map(e=>`<div class="ex-box"><div class="ex-fr">${esc(e.fr)}</div><div class="ex-en">${esc(e.en)}</div></div>`).join('')}</div></div>`}
+  }
+  h+=aiPanel('grammar');
+  el.innerHTML=h;
+}
+function spkConj(){const g=curS.grammar;const t=(g.conjRows||[]).map(r=>r.join(' — ')).join('. ');speak(t,'fr-FR',0.7)}
+function spkExs(){const g=curS.grammar;const t=(g.examples||[]).map(e=>e.fr).join('. ');speak(t,'fr-FR',0.8)}
+function openGramEd(ui,si){
+  const g=DB.units[ui].sections[si].grammar||{};
+  const rows=(g.conjRows||[]).map(r=>r.join('|')).join('\n');
+  const exs=(g.examples||[]).map(e=>e.fr+'|'+e.en).join('\n');
+  openModal('Edit Grammar',`
+    <div class="fl"><label>Grammar Section Title</label><input class="finp" id="ge_t" value="${esc(g.title||'')}"></div>
+    <div class="fl"><label>Grammar Rules — separate sections with "---" on its own line, use # for headings, ** ** for bold</label>
+      <textarea class="finp" id="ge_r" rows="9" placeholder="# Subject Pronouns\nFrench subject pronouns: je, tu, il/elle...\n---\n# Verb Être\nThe verb être (to be) is irregular...">${esc(g.rules||'')}</textarea></div>
+    <div class="fl"><label>Conjugation Verb Name</label><input class="finp" id="ge_v" value="${esc(g.conjVerb||'')}"></div>
+    <div class="fl"><label>Conjugation Rows — format: pronoun|form|english (one per line)</label>
+      <textarea class="finp" id="ge_rw" rows="7" placeholder="je|je suis|I am\ntu|tu es|you are\nil/elle|il est|he/she is">${esc(rows)}</textarea></div>
+    <div class="fl"><label>Example Sentences — format: french|english (one per line)</label>
+      <textarea class="finp" id="ge_ex" rows="5" placeholder="Je suis Sophie.|I am Sophie.\nElle est canadienne.|She is Canadian.">${esc(exs)}</textarea></div>
+    <div class="save-row"><button class="btn btn-ok" onclick="saveGram(${ui},${si})">Save Grammar</button><span class="saved-msg" id="ge_sv">Saved!</span></div>`);
+}
+function saveGram(ui,si){
+  const s=DB.units[ui].sections[si];if(!s.grammar)s.grammar={};
+  s.grammar.title=v('ge_t');s.grammar.rules=v('ge_r');s.grammar.conjVerb=v('ge_v');
+  s.grammar.conjRows=v('ge_rw').split('\n').map(r=>r.split('|').map(x=>x.trim())).filter(r=>r.length>=1&&r[0]);
+  s.grammar.examples=v('ge_ex').split('\n').map(r=>{const p=r.split('|');return p.length>=2?{fr:p[0].trim(),en:p[1].trim()}:null}).filter(Boolean);
+  saveDB();showSv('ge_sv');setTimeout(()=>{closeModal();renderContent()},700);
+}
+
+// ── AI PANELS ──────────────────────────────────
+function aiPanel(ctx){
+  const panels={
+    vocab:`<div class="ai-panel">
+      <div style="font-family:Arial,sans-serif;font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:.65rem">✨ AI Vocabulary Assistant</div>
+      <div class="ai-row">
+        <button class="ai-btn" onclick="aiAsk('vocab','Explain gender rules for these French words with memory tips')">🧠 Gender tips</button>
+        <button class="ai-btn" onclick="aiAsk('vocab','Create 5 example sentences using these vocabulary words')">📝 Sentences</button>
+        <button class="ai-btn" onclick="aiAsk('vocab','What mistakes do beginners make with these words?')">⚠️ Mistakes</button>
+        <button class="ai-btn" onclick="aiAsk('vocab','Suggest fun mnemonics to remember these words')">🎯 Mnemonics</button>
+        <button class="ai-btn" onclick="aiAsk('vocab','Create a short dialogue using these vocabulary words')">💬 Dialogue</button>
+      </div>
+      <div id="ai_out_vocab"></div></div>`,
+    story:`<div class="ai-panel">
+      <div style="font-family:Arial,sans-serif;font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:.65rem">✨ AI Story Assistant</div>
+      <div class="ai-row">
+        <button class="ai-btn" onclick="aiAsk('story','Write a 3-paragraph French story for this lesson. Keep characters named Sophie and Clara consistent throughout.')">✍️ Generate story</button>
+        <button class="ai-btn" onclick="aiAsk('story','Continue this story for one more paragraph in French')">➕ Continue</button>
+        <button class="ai-btn" onclick="aiAsk('story','Explain the cultural references in this French story')">🗼 Culture notes</button>
+        <button class="ai-btn" onclick="aiAsk('story','List all vocabulary in this story with translations')">📚 Vocabulary</button>
+        <button class="ai-btn" onclick="aiAsk('story','Write a simplified version of this story for beginners')">🎓 Simplify</button>
+      </div>
+      <div id="ai_out_story"></div></div>`,
+    questions:`<div class="ai-panel">
+      <div style="font-family:Arial,sans-serif;font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:.65rem">✨ AI Question Generator</div>
+      <div class="ai-row">
+        <button class="ai-btn" onclick="aiGenQs()">🤖 Generate 10 questions from story</button>
+        <button class="ai-btn" onclick="aiAsk('questions','Create 5 true/false questions about French culture')">✅ True/False</button>
+        <button class="ai-btn" onclick="aiAsk('questions','Create 5 fill-in-the-blank exercises with vocabulary')">📝 Fill blanks</button>
+      </div>
+      <div id="ai_out_questions"></div></div>`,
+    grammar:`<div class="ai-panel">
+      <div style="font-family:Arial,sans-serif;font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:.65rem">✨ AI Grammar Coach</div>
+      <div class="ai-row">
+        <button class="ai-btn" onclick="aiAsk('grammar','Create 5 practice exercises with answers for this grammar point')">📝 Practice</button>
+        <button class="ai-btn" onclick="aiAsk('grammar','Give 5 more examples of this grammar in real sentences')">💡 More examples</button>
+        <button class="ai-btn" onclick="aiAsk('grammar','What are the most common student errors with this grammar?')">⚠️ Common errors</button>
+        <button class="ai-btn" onclick="aiAsk('grammar','Compare this French grammar rule to English grammar')">🔄 vs English</button>
+      </div>
+      <div id="ai_out_grammar"></div></div>`
+  };
+  return`<div class="divider"></div>${panels[ctx]||''}`;
+}
+
+async function aiAsk(ctx,task){
+  const outId='ai_out_'+ctx;const out=document.getElementById(outId);
+  if(!out)return;
+  out.innerHTML=`<div class="loading"><div class="spinner"></div>Thinking...</div>`;
+  const part=curS['part'+curP];
+  let context='';
+  if(ctx==='vocab')context='Vocabulary: '+(part.vocab||[]).map(w=>w.fr+' ('+w.en+')').join(', ')||'none yet';
+  if(ctx==='story')context='Story: '+(part.storyParts||[]).map(p=>p.text.replace(/<[^>]+>/g,'')).join(' ').substring(0,400)||'none yet';
+  if(ctx==='grammar')context='Grammar topic: '+(curS.grammar?.title||'general')+(curS.grammar?.rules?' Rules: '+curS.grammar.rules.substring(0,300):'');
+  if(ctx==='questions')context='Story: '+(part.storyParts||[]).map(p=>p.text.replace(/<[^>]+>/g,'')).join(' ').substring(0,400)||'general French lesson';
+  const resp=await claude(`${context}. Task: ${task}`);
+  out.innerHTML=`<div class="ai-resp">${resp.split('\n').filter(p=>p.trim()).map(p=>`<p>${p}</p>`).join('')}</div>`;
+}
+
+async function aiGenQs(){
+  const out=document.getElementById('ai_out_questions');out.innerHTML=`<div class="loading"><div class="spinner"></div>Generating questions...</div>`;
+  const part=curS['part'+curP];
+  const txt=(part.storyParts||[]).map(p=>p.text.replace(/<[^>]+>/g,'')).join(' ').substring(0,500)||'general French lesson';
+  const resp=await claude(`Generate 10 French comprehension questions for this text: "${txt}". Mix types: 3 true/false, 4 multiple choice with 4 options, 3 type-in-the-answer. Return JSON array: [{type,text,answer,options}] — type: tf/mc/typein. For tf: answer=true/false. For mc: answer=index 0-3. For typein: answer=string. No markdown.`,'Return ONLY valid JSON array.');
+  try{const qs=JSON.parse(resp.replace(/```[a-z]*/g,'').replace(/```/g,'').trim());out.innerHTML=`<div class="ai-resp"><p style="color:var(--ok);font-weight:600">✅ ${qs.length} questions generated! Use them below as a reference to add via the Edit Questions button.</p><pre style="font-size:.73rem;overflow-x:auto;background:var(--cream);padding:.65rem;border-radius:4px;margin-top:.5rem;white-space:pre-wrap">${JSON.stringify(qs,null,2)}</pre></div>`}
+  catch(e){out.innerHTML=`<div class="ai-resp"><p>${resp.substring(0,800)}</p></div>`}
+}
+
+// ── AUDIO ──────────────────────────────────────
+function speak(txt,lang,rate){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(txt||'').replace(/<[^>]+>/g,''));
+  u.lang=lang||'fr-FR';u.rate=rate||0.85;u.pitch=1;
+  const voices=window.speechSynthesis.getVoices();
+  const fv=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'));
+  if(fv)u.voice=fv;
+  window.speechSynthesis.speak(u);
+}
+if(window.speechSynthesis&&window.speechSynthesis.onvoiceschanged!==undefined){window.speechSynthesis.onvoiceschanged=()=>{}}
+
+// ── CLAUDE API ─────────────────────────────────
+async function claude(prompt,sys){
+  const body={model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]};
+  if(sys)body.system=sys;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();return(d.content||[]).map(c=>c.text||'').join('');
+  }catch(e){return'AI is temporarily unavailable. Please try again.'}
+}
+
+// ── MODAL ──────────────────────────────────────
+function openModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalBg').classList.add('on')}
+function closeModal(){document.getElementById('modalBg').classList.remove('on')}
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal()})
+
+// ── UTILS ──────────────────────────────────────
+function v(id){return document.getElementById(id)?.value||''}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function emptyS(icon,title,desc){return`<div class="empty-state"><div class="es-i">${icon}</div><h3>${title}</h3><p>${desc}</p></div>`}
+function showSv(id){const e=document.getElementById(id);if(!e)return;e.style.display='inline';setTimeout(()=>e.style.display='none',2500)}
+function calcStats(){let s=0,vc=0;DB.units.forEach(u=>{s+=u.sections.length;u.sections.forEach(sec=>{vc+=(sec.partA?.vocab?.length||0)+(sec.partB?.vocab?.length||0)})});const e1=document.getElementById('stSec');const e2=document.getElementById('stVoc');if(e1)e1.textContent=s;if(e2)e2.textContent=vc}
+
+// ── INIT ───────────────────────────────────────
+DB.units.forEach((_,i)=>openU[i]=i===0);
+showHome();
+</script>
+</body>
+</html>
